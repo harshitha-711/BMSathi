@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
-const { buildNavigationFloors } = require('../data/navigationBuilder');
+const { buildNavigationFloors, NAVIGATION_LAYOUT_VERSION } = require('../data/navigationBuilder');
 const { syncOfficialWebsite } = require('./webKnowledgeService');
 const {
   buildCalendarRecords,
@@ -79,7 +79,24 @@ async function seedAll({ force = false, syncWeb = true } = {}) {
 
   results.push(await seedCollection('scholarships', buildScholarshipsRecords()));
   results.push(await seedCollection('faculty', buildFacultyRecords()));
-  results.push(await seedCollection('navigation', buildNavigationFloors()));
+
+  const expectedNav = buildNavigationFloors();
+  const navCol = db.collection('navigation');
+  const existingNav = force
+    ? []
+    : await navCol.find({}, { projection: { layoutVersion: 1 } }).toArray();
+  const navNeedsUpdate =
+    force ||
+    existingNav.length !== expectedNav.length ||
+    existingNav.some((d) => d.layoutVersion !== NAVIGATION_LAYOUT_VERSION);
+  if (navNeedsUpdate) {
+    await navCol.deleteMany({});
+    await navCol.insertMany(expectedNav);
+    results.push({ name: 'navigation', count: expectedNav.length, skipped: false });
+  } else {
+    results.push({ name: 'navigation', count: existingNav.length, skipped: true });
+  }
+
   results.push(await seedCollection('notes_links', buildNotesLinks()));
 
   await ensureDefaultUsers(db);

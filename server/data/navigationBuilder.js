@@ -1,5 +1,6 @@
 // Builds structured floor-plan documents from the updated BMSCE PJ Block (fire-escape-plan.html) geometry.
 // All 8 floors (Ground through Seventh) now use the unified 1000x640 wide layout with exact snapping.
+const NAVIGATION_LAYOUT_VERSION = '2026-12-pj-wide-v2';
 
 const GRID_RECTS = [
   [26, 26, 140, 80], [26, 112, 140, 80], [26, 220, 140, 80],
@@ -280,9 +281,10 @@ function buildNavigationFloors() {
       corridors: CORRIDOR_RECTS.map(([x, y, width, height]) => ({ x, y, width, height })),
       stairs: STAIRS_RECTS.map(([x, y, width, height]) => ({ x, y, width, height, label: 'Stairs' })),
       extraLabels: spec.extraLabels || [],
+      layoutVersion: NAVIGATION_LAYOUT_VERSION,
       rooms,
     };
   });
 }
 
-module.exports = { buildNavigationFloors };
+module.exports = { buildNavigationFloors, NAVIGATION_LAYOUT_VERSION };

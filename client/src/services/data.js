@@ -24,6 +24,11 @@ function cached(key, fetcher) {
   return loader
 }
 
+export function clearDataCache() {
+  memCache.clear()
+  inflight.clear()
+}
+
 export const getCourses = cached('courses', async () => {
   const res = await apiFetch('/api/courses')
   const raw = res.data || []

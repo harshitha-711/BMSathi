@@ -31,7 +31,7 @@ function matchId(doc, rawId) {
 
 // ── READ ENDPOINTS (Fast cached + MongoDB backed) ───────────────
 
-router.get('/calendar', async (req, res) => {
+router.get('/calendar', requireAuth, async (req, res) => {
   try {
     const data = await getCollectionData('calendar', { startDate: 1, _id: 1 });
     res.json({ success: true, count: data.length, data });
@@ -40,7 +40,7 @@ router.get('/calendar', async (req, res) => {
   }
 });
 
-router.get('/clubs', async (req, res) => {
+router.get('/clubs', requireAuth, async (req, res) => {
   try {
     const data = await getCollectionData('clubs', { name: 1 });
     res.json({ success: true, count: data.length, data });
@@ -49,7 +49,7 @@ router.get('/clubs', async (req, res) => {
   }
 });
 
-router.get('/courses', async (req, res) => {
+router.get('/courses', requireAuth, async (req, res) => {
   try {
     const [courses, electiveOptions, specializations] = await Promise.all([
       getCollectionData('courses', { year: 1, semester: 1, sno: 1 }),
@@ -68,7 +68,7 @@ router.get('/courses', async (req, res) => {
   }
 });
 
-router.get('/notes', async (req, res) => {
+router.get('/notes', requireAuth, async (req, res) => {
   try {
     const data = await getCollectionData('notes_links', { order: 1, _id: 1 });
     res.json({ success: true, count: data.length, data });
@@ -77,7 +77,7 @@ router.get('/notes', async (req, res) => {
   }
 });
 
-router.get('/notices', async (req, res) => {
+router.get('/notices', requireAuth, async (req, res) => {
   try {
     const docs = await getCollectionData('web_knowledge', { updatedAt: -1 });
     const notices = docs
@@ -89,7 +89,7 @@ router.get('/notices', async (req, res) => {
   }
 });
 
-router.get('/scholarships', async (req, res) => {
+router.get('/scholarships', requireAuth, async (req, res) => {
   try {
     const data = await getCollectionData('scholarships', { sno: 1, _id: 1 });
     res.json({ success: true, count: data.length, data });
@@ -98,7 +98,7 @@ router.get('/scholarships', async (req, res) => {
   }
 });
 
-router.get('/faculty', async (req, res) => {
+router.get('/faculty', requireAuth, async (req, res) => {
   try {
     const data = await getCollectionData('faculty', { name: 1, _id: 1 });
     res.json({ success: true, count: data.length, data });

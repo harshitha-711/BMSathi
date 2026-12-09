@@ -1,6 +1,6 @@
 const express = require('express');
 const ChatSession = require('../models/ChatSession');
-const { optionalAuth } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
 const { chat } = require('../services/aiService');
 const { cache, isDbReady, setCollectionCache } = require('../services/dataCache');
 
@@ -14,7 +14,7 @@ function sessionOwnerKey(req) {
 }
 
 // GET /api/chat/sessions
-router.get('/sessions', optionalAuth, async (req, res) => {
+router.get('/sessions', requireAuth, async (req, res) => {
   try {
     const owner = sessionOwnerKey(req);
     if (!owner) return res.json({ success: true, data: [] });
@@ -54,7 +54,7 @@ router.get('/sessions', optionalAuth, async (req, res) => {
 });
 
 // GET /api/chat/sessions/:id
-router.get('/sessions/:id', optionalAuth, async (req, res) => {
+router.get('/sessions/:id', requireAuth, async (req, res) => {
   try {
     const owner = sessionOwnerKey(req);
     if (!owner) return res.status(401).json({ success: false, message: 'Session owner required.' });
@@ -86,7 +86,7 @@ router.get('/sessions/:id', optionalAuth, async (req, res) => {
 });
 
 // DELETE /api/chat/sessions/:id
-router.delete('/sessions/:id', optionalAuth, async (req, res) => {
+router.delete('/sessions/:id', requireAuth, async (req, res) => {
   try {
     const owner = sessionOwnerKey(req);
     if (!owner) return res.status(401).json({ success: false, message: 'Session owner required.' });
@@ -107,7 +107,7 @@ router.delete('/sessions/:id', optionalAuth, async (req, res) => {
 });
 
 // POST /api/chat
-router.post('/', optionalAuth, async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const { question, sessionId, clientKey } = req.body || {};
 

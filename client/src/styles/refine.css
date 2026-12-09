@@ -282,6 +282,11 @@ a.fcard__link:hover { color: var(--blue-700); text-decoration: underline; text-u
 .cal__dot--cie { background: var(--blue-600); }
 .cal__dot--see { background: var(--blue-900); }
 .cal__dot--event { background: var(--blue-200); }
+.cal__badges { display: inline-flex; align-items: center; gap: 6px; }
+.cal__holiday-pip { width: 9px; height: 9px; border-radius: 50%; background: #dcc296; border: 1.5px solid #b58d50; display: inline-block; }
+.cal__holiday-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 10px 14px; border-radius: 14px; background: #f1e3c7; border: 1px solid #cbb082; font-size: 13px; color: #462f12; }
+.cal__holiday-jump { border: 0; background: #462f12; color: #fbf7ef; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cal__holiday-jump:hover { opacity: 0.9; }
 
 /* ── Chat History & Middle Chatbox (Wider, no scroll needed for history, bold instead of blue highlight) ── */
 .container--wide { width: min(1420px, 100% - 36px); }

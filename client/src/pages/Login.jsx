@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icons.jsx'
 import { Brand } from '../components/Navbar.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function Login() {
   const navigate = useNavigate()
-  const { login, register } = useAuth()
+  const location = useLocation()
+  const { user: currentUser, login, register } = useAuth()
   const [mode, setMode] = useState('login')
   const [show, setShow] = useState(false)
   const [asAdmin, setAsAdmin] = useState(false)
@@ -48,8 +49,9 @@ export default function Login() {
             })
 
       setDone(true)
+      const redirectTo = location.state?.from?.pathname
       setTimeout(() => {
-        navigate(user?.role === 'admin' ? '/admin' : '/')
+        navigate(redirectTo && redirectTo !== '/login' ? redirectTo : user?.role === 'admin' ? '/admin' : '/')
       }, 650)
     } catch (err) {
       setError(err.message || 'Authentication failed.')
@@ -58,13 +60,19 @@ export default function Login() {
     }
   }
 
+  if (currentUser && !done) {
+    return <Navigate to={currentUser.role === 'admin' ? '/admin' : '/'} replace />
+  }
+
   return (
     <div className="login page">
       <header className="login__top">
-        <Brand />
-        <Link to="/" className="btn btn--ghost btn--sm">
-          <Icon name="arrowLeft" size={16} /> Back to Home
-        </Link>
+        <Brand to={currentUser ? '/' : '/login'} />
+        {currentUser && (
+          <Link to="/" className="btn btn--ghost btn--sm">
+            <Icon name="arrowLeft" size={16} /> Back to Home
+          </Link>
+        )}
       </header>
 
       <div className="login__body">

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { apiFetch, getToken, setToken } from '../services/api.js'
+import { clearDataCache } from '../services/data.js'
 
 const AuthContext = createContext(null)
 const USER_KEY = 'bmsathi_user'
@@ -7,6 +8,10 @@ const USER_KEY = 'bmsathi_user'
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
+      if (!getToken()) {
+        localStorage.removeItem(USER_KEY)
+        return null
+      }
       const saved = localStorage.getItem(USER_KEY)
       return saved ? JSON.parse(saved) : null
     } catch {
@@ -27,6 +32,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
+    clearDataCache()
     saveSession('', null)
   }, [saveSession])
 

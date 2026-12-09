@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
+const { requireAuth } = require('../middleware/auth');
 const { getCollectionData } = require('../services/dataCache');
 
-router.get('/search', async (req, res) => {
+router.get('/search', requireAuth, async (req, res) => {
   try {
     const { name } = req.query;
     if (!name) {
@@ -25,7 +26,7 @@ router.get('/search', async (req, res) => {
   }
 });
 
-router.get('/:id/timetable', async (req, res) => {
+router.get('/:id/timetable', requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     const all = await getCollectionData('faculty', { name: 1, _id: 1 });

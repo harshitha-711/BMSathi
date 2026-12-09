@@ -294,6 +294,28 @@ function YearCalendar() {
         .flatMap(([, v]) => v),
     ).size
 
+  const hasHolidayIn = (yr, m) =>
+    datedEvents.some(
+      (ev) =>
+        calType(ev) === 'holiday' &&
+        expandDays(ev).some((d) => {
+          const dt = parseIso(d)
+          return dt.getFullYear() === yr && (m == null || dt.getMonth() === m)
+        }),
+    )
+
+  const holidayCountForYear = (yr) =>
+    datedEvents.filter(
+      (ev) => calType(ev) === 'holiday' && String(ev.startDate).startsWith(String(yr)),
+    ).length
+
+  const firstHolidayMonth2027 = (() => {
+    const first = datedEvents
+      .filter((ev) => calType(ev) === 'holiday' && String(ev.startDate).startsWith('2027'))
+      .sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+    return first ? parseIso(first.startDate).getMonth() : 0
+  })()
+
   const monthEvents = datedEvents
     .filter((ev) =>
       expandDays(ev).some((d) => {
@@ -312,29 +334,38 @@ function YearCalendar() {
     <div className="cal">
       <Reveal className="cal__months">
         <div className="chips" style={{ marginBottom: 14 }}>
-          {[2026, 2027].map((y) => (
-            <button
-              key={y}
-              className={`chip ${year === y ? 'is-active' : ''}`}
-              onClick={() => {
-                setYear(y)
-                setMonth(y === 2026 ? 8 : 0)
-              }}
-            >
-              {y}
-            </button>
-          ))}
+          {[2026, 2027].map((y) => {
+            const hCount = holidayCountForYear(y)
+            return (
+              <button
+                key={y}
+                className={`chip ${year === y ? 'is-active' : ''}`}
+                onClick={() => {
+                  setYear(y)
+                  setMonth(y === 2026 ? 8 : firstHolidayMonth2027)
+                }}
+              >
+                {y}{hCount > 0 ? ` · ${hCount} Holidays` : ''}
+              </button>
+            )
+          })}
         </div>
         <p className="cal__year">{year}</p>
         <ul>
-          {MONTHS.map((m, i) => (
-            <li key={m}>
-              <button className={`cal__month ${i === month ? 'is-active' : ''}`} onClick={() => setMonth(i)}>
-                {m}
-                {countFor(i) > 0 && <span className="cal__count">{countFor(i)}</span>}
-              </button>
-            </li>
-          ))}
+          {MONTHS.map((m, i) => {
+            const hasHol = hasHolidayIn(year, i)
+            return (
+              <li key={m}>
+                <button className={`cal__month ${i === month ? 'is-active' : ''}`} onClick={() => setMonth(i)}>
+                  <span>{m}</span>
+                  <span className="cal__badges">
+                    {hasHol && <i className="cal__holiday-pip" title="Includes public holiday" />}
+                    {countFor(i) > 0 && <span className="cal__count">{countFor(i)}</span>}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
       </Reveal>
 
@@ -349,6 +380,22 @@ function YearCalendar() {
               <span><i className="cal__dot cal__dot--event" /> Academic Event</span>
             </div>
           </div>
+
+          {holidayCountForYear(year) === 0 && holidayCountForYear(2027) > 0 && (
+            <div className="cal__holiday-note">
+              <span>No public holidays are scheduled in {year}. All {holidayCountForYear(2027)} BMSCE public holidays are in <strong>2027</strong>.</span>
+              <button
+                type="button"
+                className="cal__holiday-jump"
+                onClick={() => {
+                  setYear(2027)
+                  setMonth(firstHolidayMonth2027)
+                }}
+              >
+                View 2027 Holidays →
+              </button>
+            </div>
+          )}
 
           <div className="cal__grid" role="grid">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <span key={i} className="cal__dow">{d}</span>)}

@@ -7,7 +7,7 @@ const router = express.Router();
 const navCollection = () => mongoose.connection.db.collection('navigation');
 
 // GET /api/navigation - all floors sorted by floorNumber
-router.get('/', async (req, res) => {
+router.get('/', requireAuth, async (req, res) => {
   try {
     const floors = await getCollectionData('navigation', { floorNumber: 1 });
     const sorted = [...floors].sort((a, b) => (a.floorNumber ?? 0) - (b.floorNumber ?? 0));
@@ -22,7 +22,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/navigation/search?q=... - search rooms & faculty cabins across all floors
-router.get('/search', async (req, res) => {
+router.get('/search', requireAuth, async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().toLowerCase();
     if (!q) {
@@ -98,7 +98,7 @@ router.get('/search', async (req, res) => {
 });
 
 // GET /api/navigation/:floorKey - single floor
-router.get('/:floorKey', async (req, res) => {
+router.get('/:floorKey', requireAuth, async (req, res) => {
   try {
     const floors = await getCollectionData('navigation', { floorNumber: 1 });
     const floor = floors.find((f) => f.floorKey.toLowerCase() === req.params.floorKey.toLowerCase());

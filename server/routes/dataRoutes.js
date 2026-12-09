@@ -77,7 +77,7 @@ router.get('/notes', requireAuth, async (req, res) => {
   }
 });
 
-router.get('/notices', requireAuth, async (req, res) => {
+router.get('/notices', async (req, res) => {
   try {
     const docs = await getCollectionData('web_knowledge', { updatedAt: -1 });
     const notices = docs

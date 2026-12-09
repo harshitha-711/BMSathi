@@ -67,12 +67,10 @@ export default function Login() {
   return (
     <div className="login page">
       <header className="login__top">
-        <Brand to={currentUser ? '/' : '/login'} />
-        {currentUser && (
-          <Link to="/" className="btn btn--ghost btn--sm">
-            <Icon name="arrowLeft" size={16} /> Back to Home
-          </Link>
-        )}
+        <Brand />
+        <Link to="/" className="btn btn--ghost btn--sm">
+          <Icon name="arrowLeft" size={16} /> Back to Home
+        </Link>
       </header>
 
       <div className="login__body">

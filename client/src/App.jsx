@@ -42,16 +42,16 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
 
-      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+      <Route element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="academics" element={<Academics />} />
-        <Route path="academics/:section" element={<Academics />} />
-        <Route path="faculty" element={<Faculty />} />
-        <Route path="map" element={<CampusMap />} />
-        <Route path="scholarships" element={<Scholarships />} />
-        <Route path="clubs" element={<Clubs />} />
-        <Route path="sathi" element={<Chatbot />} />
-        <Route path="admin" element={<Admin />} />
+        <Route path="academics" element={<RequireAuth><Academics /></RequireAuth>} />
+        <Route path="academics/:section" element={<RequireAuth><Academics /></RequireAuth>} />
+        <Route path="faculty" element={<RequireAuth><Faculty /></RequireAuth>} />
+        <Route path="map" element={<RequireAuth><CampusMap /></RequireAuth>} />
+        <Route path="scholarships" element={<RequireAuth><Scholarships /></RequireAuth>} />
+        <Route path="clubs" element={<RequireAuth><Clubs /></RequireAuth>} />
+        <Route path="sathi" element={<RequireAuth><Chatbot /></RequireAuth>} />
+        <Route path="admin" element={<RequireAuth><Admin /></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

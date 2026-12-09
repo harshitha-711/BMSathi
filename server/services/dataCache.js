@@ -10,7 +10,7 @@ const {
   buildNotesLinks,
   buildScholarshipsRecords,
 } = require('../data/dataBuilders');
-const { buildNavigationFloors } = require('../data/navigationBuilder');
+const { buildNavigationFloors, NAVIGATION_LAYOUT_VERSION } = require('../data/navigationBuilder');
 
 const LOCAL_STORE_PATH = path.join(__dirname, '..', 'data', '.local_store.json');
 
@@ -76,7 +76,13 @@ function initBaseDataSync() {
   cache.specializations = saved.specializations || specializations.map((r, i) => ({ _id: `sp-${i + 1}`, ...r }));
   cache.scholarships = saved.scholarships || buildScholarshipsRecords().map((r, i) => ({ _id: `sch-${i + 1}`, ...r }));
   cache.faculty = saved.faculty || buildFacultyRecords();
-  cache.navigation = saved.navigation || buildNavigationFloors().map((r, i) => ({ _id: `nav-${i + 1}`, ...r }));
+  const hasCurrentNav =
+    Array.isArray(saved.navigation) &&
+    saved.navigation.length === 8 &&
+    saved.navigation.every((f) => f.layoutVersion === NAVIGATION_LAYOUT_VERSION);
+  cache.navigation = hasCurrentNav
+    ? saved.navigation
+    : buildNavigationFloors().map((r, i) => ({ _id: `nav-${i + 1}`, ...r }));
   cache.notes_links = saved.notes_links || buildNotesLinks().map((r, i) => ({ _id: `note-${i + 1}`, ...r }));
   cache.web_knowledge = saved.web_knowledge || [];
   cache.chat_sessions = saved.chat_sessions || [];
@@ -131,6 +137,9 @@ async function warmCacheFromDb() {
     cols.map(async ([name, sort]) => {
       try {
         const docs = await db.collection(name).find({}).sort(sort).toArray();
+        if (name === 'navigation' && docs.some((d) => d.layoutVersion !== NAVIGATION_LAYOUT_VERSION)) {
+          return;
+        }
         if (docs.length > 0) cache[name] = docs;
       } catch {
         // keep memory cache if query fails

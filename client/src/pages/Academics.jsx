@@ -239,8 +239,9 @@ function Notes() {
 /* ───────────────────────── Year calendar ───────────────────────── */
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const pad = (x) => String(x).padStart(2, '0')
-const parseIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+const parseIso = (s) => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d) }
 const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`
+const calType = (ev) => (ev?.type === 'holiday' || /holiday/i.test(`${ev?.type || ''} ${ev?.rawType || ''}`) ? 'holiday' : (ev?.type || 'event'))
 
 function expandDays(ev) {
   if (!ev.startDate) return []
@@ -355,9 +356,10 @@ function YearCalendar() {
               if (!d) return <span key={`b${i}`} />
               const key = iso(year, month, d)
               const evs = dayMap[key]
-              const primary = evs?.find((e) => e.type === 'holiday') || evs?.[0]
+              const primary = evs?.find((e) => calType(e) === 'holiday') || evs?.[0]
+              const primaryType = primary ? calType(primary) : ''
               return (
-                <span key={key} title={evs?.map((e) => e.title).join(', ')} className={`cal__day ${primary ? `has-${primary.type}` : ''} ${key === todayKey ? 'is-today' : ''}`}>
+                <span key={key} title={evs?.map((e) => e.title).join(', ')} className={`cal__day ${primaryType ? `has-${primaryType}` : ''} ${key === todayKey ? 'is-today' : ''}`}>
                   {d}
                 </span>
               )
@@ -366,14 +368,17 @@ function YearCalendar() {
 
           <ul className="cal__events">
             {monthEvents.length === 0 && <li className="cal__empty">No holidays or academic events listed this month.</li>}
-            {monthEvents.map((ev) => (
-              <li key={ev._id || ev.title + ev.startDate}>
-                <span className={`tag tag--${ev.type}`}>{TYPE_LABEL[ev.type] || ev.rawType}</span>
-                <strong>{rangeLabel(ev)}</strong>
-                <span>{ev.title}</span>
-                {ev.appliesTo && <small className="cal__applies">({ev.appliesTo})</small>}
-              </li>
-            ))}
+            {monthEvents.map((ev) => {
+              const t = calType(ev)
+              return (
+                <li key={ev._id || ev.title + ev.startDate}>
+                  <span className={`tag tag--${t}`}>{TYPE_LABEL[t] || ev.rawType}</span>
+                  <strong>{rangeLabel(ev)}</strong>
+                  <span>{ev.title}</span>
+                  {ev.appliesTo && <small className="cal__applies">({ev.appliesTo})</small>}
+                </li>
+              )
+            })}
           </ul>
 
           {undatedEvents.length > 0 && (
